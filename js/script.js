@@ -101,3 +101,194 @@ enter.addEventListener('click', (e) => {
   enter.classList.add('hide');
   setTimeout(() => { enter.style.display = 'none'; }, 700);
 });
+
+// ---------- Carrossel de fotos (clique na polaroid) ----------
+const carouselImagesList = [
+  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.53.jpeg',
+  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.53 (1).jpeg',
+  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.53 (2).jpeg',
+  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.54.jpeg',
+  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.54 (1).jpeg',
+  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.54 (2).jpeg',
+  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.54 (3).jpeg',
+  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.55.jpeg',
+  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.55 (1).jpeg',
+  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.55 (2).jpeg',
+];
+
+const polaroid = document.getElementById('polaroid');
+const carousel = document.getElementById('carousel');
+const carouselTrack = document.getElementById('carouselTrack');
+const carouselDots = document.getElementById('carouselDots');
+const carouselClose = document.getElementById('carouselClose');
+const carouselPrev = document.getElementById('carouselPrev');
+const carouselNext = document.getElementById('carouselNext');
+const carouselAudio = document.getElementById('carouselAudio');
+
+const CAROUSEL_INTERVAL = 4000;
+let carouselImages = [];
+let carouselIndex = 0;
+let carouselTimer = null;
+let touchStartX = 0;
+let bgWasPlaying = false;
+let bgSavedTime = 0;
+
+function imageExists(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = encodeURI(src);
+  });
+}
+
+async function loadCarouselImages() {
+  const found = [];
+
+  for (const src of carouselImagesList) {
+    if (await imageExists(src)) {
+      found.push(src);
+    }
+  }
+
+  if (!found.length) {
+    const coverSrc = coverImg.getAttribute('src');
+    if (coverSrc && await imageExists(coverSrc)) {
+      found.push(coverSrc);
+    }
+  }
+
+  return found;
+}
+
+function buildCarousel() {
+  carouselTrack.innerHTML = '';
+  carouselDots.innerHTML = '';
+
+  carouselImages.forEach((src, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'carousel__slide' + (i === 0 ? ' is-active' : '');
+    slide.innerHTML = `
+      <figure class="polaroid polaroid--carousel" style="--tilt:${(i % 2 === 0 ? -3 : 2)}deg">
+        <div class="frame">
+          <img src="${encodeURI(src)}" alt="Foto ${i + 1}">
+        </div>
+        <figcaption class="caption">Ester &amp; Davi &#10084;</figcaption>
+      </figure>`;
+    carouselTrack.appendChild(slide);
+
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'carousel__dot' + (i === 0 ? ' is-active' : '');
+    dot.setAttribute('aria-label', `Ir para foto ${i + 1}`);
+    dot.addEventListener('click', () => goToSlide(i, true));
+    carouselDots.appendChild(dot);
+  });
+}
+
+function goToSlide(index, resetTimer) {
+  const slides = carouselTrack.querySelectorAll('.carousel__slide');
+  const dots = carouselDots.querySelectorAll('.carousel__dot');
+  if (!slides.length) return;
+
+  carouselIndex = (index + slides.length) % slides.length;
+
+  slides.forEach((s, i) => s.classList.toggle('is-active', i === carouselIndex));
+  dots.forEach((d, i) => d.classList.toggle('is-active', i === carouselIndex));
+
+  if (resetTimer) startCarouselTimer();
+}
+
+function nextSlide() {
+  goToSlide(carouselIndex + 1, false);
+}
+
+function prevSlide() {
+  goToSlide(carouselIndex - 1, false);
+}
+
+function startCarouselTimer() {
+  clearInterval(carouselTimer);
+  carouselTimer = setInterval(nextSlide, CAROUSEL_INTERVAL);
+}
+
+function stopCarouselTimer() {
+  clearInterval(carouselTimer);
+  carouselTimer = null;
+}
+
+function playCarouselMusic() {
+  bgWasPlaying = !audio.paused;
+  bgSavedTime = audio.currentTime;
+  audio.pause();
+
+  carouselAudio.volume = 1;
+  carouselAudio.currentTime = 0;
+  const p = carouselAudio.play();
+  if (p && p.catch) p.catch(() => {});
+}
+
+function stopCarouselMusic() {
+  carouselAudio.pause();
+  carouselAudio.currentTime = 0;
+}
+
+function resumeMainMusic() {
+  if (!bgWasPlaying) return;
+  audio.currentTime = bgSavedTime;
+  audio.play().catch(() => {});
+}
+
+function openCarousel() {
+  loadCarouselImages().then((images) => {
+    if (!images.length) return;
+
+    carouselImages = images;
+    buildCarousel();
+    goToSlide(0, true);
+    carousel.classList.add('is-open');
+    carousel.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    playCarouselMusic();
+  });
+}
+
+function closeCarousel() {
+  carousel.classList.remove('is-open');
+  carousel.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  stopCarouselTimer();
+  stopCarouselMusic();
+  resumeMainMusic();
+}
+
+polaroid.addEventListener('click', openCarousel);
+polaroid.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    openCarousel();
+  }
+});
+
+carouselClose.addEventListener('click', closeCarousel);
+carousel.querySelector('.carousel__backdrop').addEventListener('click', closeCarousel);
+carouselPrev.addEventListener('click', () => goToSlide(carouselIndex - 1, true));
+carouselNext.addEventListener('click', () => goToSlide(carouselIndex + 1, true));
+
+carouselTrack.addEventListener('touchstart', (e) => {
+  touchStartX = e.changedTouches[0].screenX;
+}, { passive: true });
+
+carouselTrack.addEventListener('touchend', (e) => {
+  const diff = e.changedTouches[0].screenX - touchStartX;
+  if (Math.abs(diff) < 50) return;
+  if (diff < 0) goToSlide(carouselIndex + 1, true);
+  else goToSlide(carouselIndex - 1, true);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (!carousel.classList.contains('is-open')) return;
+  if (e.key === 'Escape') closeCarousel();
+  if (e.key === 'ArrowRight') goToSlide(carouselIndex + 1, true);
+  if (e.key === 'ArrowLeft') goToSlide(carouselIndex - 1, true);
+});

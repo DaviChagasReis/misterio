@@ -129,6 +129,25 @@ body {
   color: #6b4356;
 }
 
+/* Polaroid dentro do carrossel */
+.polaroid--carousel {
+  cursor: default;
+  animation: polaroidGlow 3s ease-in-out infinite;
+  transform: rotate(var(--tilt, -3deg));
+  margin: 0 auto;
+  width: 100%;
+  max-width: 300px;
+}
+
+.polaroid--carousel:hover,
+.polaroid--carousel:active {
+  transform: rotate(0deg) scale(1.02);
+}
+
+.polaroid--carousel img {
+  display: block;
+}
+
 /* ----------------------------------------------------------
    Contador — cada informação em um card semitransparente
    (fundo meio opaco para os corações aparecerem por trás)
@@ -246,4 +265,153 @@ body {
 @keyframes burst {
   0%   { transform: translate(0, 0) scale(0.4); opacity: 1; }
   100% { transform: translate(var(--tx), var(--ty)) scale(1.2); opacity: 0; }
+}
+
+/* ----------------------------------------------------------
+   Carrossel de fotos
+   ---------------------------------------------------------- */
+.carousel {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.carousel.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.carousel__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 0, 6, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.carousel__panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.carousel__close {
+  position: absolute;
+  top: -44px;
+  right: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 150, 190, 0.4);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.carousel__close:hover,
+.carousel__close:active {
+  background: rgba(255, 90, 150, 0.35);
+  transform: scale(1.05);
+}
+
+.carousel__track {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  min-height: 340px;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.carousel__slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  pointer-events: none;
+  transform: scale(0.96);
+}
+
+.carousel__slide.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.carousel__nav {
+  position: absolute;
+  top: 42%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: background 0.2s ease;
+}
+
+.carousel__nav:hover,
+.carousel__nav:active {
+  background: rgba(255, 90, 150, 0.45);
+}
+
+.carousel__nav--prev { left: -18px; }
+.carousel__nav--next { right: -18px; }
+
+.carousel__dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.carousel__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: rgba(255, 150, 190, 0.35);
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.carousel__dot.is-active {
+  background: #ff6b9d;
+  transform: scale(1.35);
+  box-shadow: 0 0 10px rgba(255, 90, 150, 0.7);
+}
+
+@media (max-width: 420px) {
+  .carousel__nav--prev { left: 4px; }
+  .carousel__nav--next { right: 4px; }
+  .carousel__close { top: -38px; right: 4px; }
 }

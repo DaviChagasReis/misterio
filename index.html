@@ -17,8 +17,8 @@
 
   <main class="phone">
 
-    <!-- Foto no estilo polaroide -->
-    <figure class="polaroid">
+    <!-- Foto no estilo polaroide — clique abre o carrossel -->
+    <figure class="polaroid" id="polaroid" role="button" tabindex="0" aria-label="Abrir carrossel de fotos">
       <div class="frame">
         <img id="coverImg" src="assets/foto.jpg" alt="Ester e Davi">
         <div class="placeholder" id="coverPlaceholder">
@@ -62,8 +62,26 @@
     <div class="msg">Clique para come&ccedil;ar</div>
   </div>
 
-  <!-- Música -->
+  <!-- Música da tela principal -->
   <audio id="audio" loop src="assets/musica.mp3"></audio>
+
+  <!-- Carrossel de fotos -->
+  <div id="carousel" class="carousel" aria-hidden="true">
+    <div class="carousel__backdrop"></div>
+    <div class="carousel__panel">
+      <button type="button" class="carousel__close" id="carouselClose" aria-label="Fechar carrossel">&times;</button>
+
+      <div class="carousel__track" id="carouselTrack"></div>
+
+      <button type="button" class="carousel__nav carousel__nav--prev" id="carouselPrev" aria-label="Foto anterior">&#8249;</button>
+      <button type="button" class="carousel__nav carousel__nav--next" id="carouselNext" aria-label="Próxima foto">&#8250;</button>
+
+      <div class="carousel__dots" id="carouselDots"></div>
+    </div>
+  </div>
+
+  <!-- Música do carrossel -->
+  <audio id="carouselAudio" loop src="assets/carousel/Eu Amo Você.mp4"></audio>
 
   <script src="js/script.js"></script>
 </body>
