@@ -58,6 +58,9 @@ function spawnHeart() {
 setInterval(spawnHeart, 160);
 for (let i = 0; i < 20; i++) setTimeout(spawnHeart, i * 120);
 
+// ---------- Polaroid (referência antecipada para clique na tela inicial) ----------
+const polaroid = document.getElementById('polaroid');
+
 // ---------- Tela inicial: clique toca a música + burst ----------
 const audio = document.getElementById('audio');
 const enter = document.getElementById('enter');
@@ -78,8 +81,17 @@ function tocar() {
   }
 }
 
+function clickOnPolaroid(e) {
+  const x = e.clientX ?? (e.touches && e.touches[0]?.clientX) ?? window.innerWidth / 2;
+  const y = e.clientY ?? (e.touches && e.touches[0]?.clientY) ?? window.innerHeight / 2;
+  const rect = polaroid.getBoundingClientRect();
+  return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+}
+
 enter.addEventListener('click', (e) => {
   tocar();
+
+  const openCarouselOnSameClick = clickOnPolaroid(e);
 
   // Burst de corações a partir do ponto do clique
   for (let i = 0; i < 14; i++) {
@@ -100,6 +112,10 @@ enter.addEventListener('click', (e) => {
 
   enter.classList.add('hide');
   setTimeout(() => { enter.style.display = 'none'; }, 700);
+
+  if (openCarouselOnSameClick) {
+    setTimeout(openCarousel, 80);
+  }
 });
 
 // ---------- Carrossel de fotos (clique na polaroid) ----------
@@ -116,7 +132,6 @@ const carouselImagesList = [
   'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.55 (2).jpeg',
 ];
 
-const polaroid = document.getElementById('polaroid');
 const carousel = document.getElementById('carousel');
 const carouselTrack = document.getElementById('carouselTrack');
 const carouselDots = document.getElementById('carouselDots');
@@ -262,7 +277,10 @@ function closeCarousel() {
   resumeMainMusic();
 }
 
-polaroid.addEventListener('click', openCarousel);
+polaroid.addEventListener('click', (e) => {
+  e.stopPropagation();
+  openCarousel();
+});
 polaroid.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();

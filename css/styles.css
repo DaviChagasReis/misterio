@@ -73,7 +73,7 @@ body {
   transition: transform 0.4s ease;
   cursor: pointer;
   animation: polaroidGlow 3s ease-in-out infinite;
-  max-width: 300px;
+  max-width: 340px;
   width: 100%;
   position: relative;
 }
@@ -90,26 +90,29 @@ body {
 
 .polaroid .frame {
   width: 100%;
-  aspect-ratio: 1 / 1;
-  background: #2a2a2a;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: #fdfdf6;
+  line-height: 0;
+  display: block;
 }
 
 .polaroid img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
   display: none;
+  vertical-align: bottom;
 }
 
 .polaroid .placeholder {
   text-align: center;
-  padding: 20px;
+  padding: 48px 20px;
   color: #c98aa5;
   font-size: 15px;
+  line-height: 1.4;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .polaroid .placeholder .ico {
@@ -136,7 +139,7 @@ body {
   transform: rotate(var(--tilt, -3deg));
   margin: 0 auto;
   width: 100%;
-  max-width: 300px;
+  max-width: 340px;
 }
 
 .polaroid--carousel:hover,
@@ -302,7 +305,7 @@ body {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 380px;
+  max-width: 400px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -331,10 +334,9 @@ body {
 }
 
 .carousel__track {
-  position: relative;
+  display: grid;
   width: 100%;
-  max-width: 300px;
-  min-height: 340px;
+  max-width: 340px;
   overflow: visible;
   background: transparent;
   box-shadow: none;
@@ -342,8 +344,7 @@ body {
 }
 
 .carousel__slide {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -361,7 +362,7 @@ body {
 
 .carousel__nav {
   position: absolute;
-  top: 42%;
+  top: 50%;
   transform: translateY(-50%);
   width: 44px;
   height: 44px;
