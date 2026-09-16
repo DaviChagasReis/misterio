@@ -411,6 +411,30 @@ body {
   box-shadow: 0 0 10px rgba(255, 90, 150, 0.7);
 }
 
+/* Muitas fotos: bolinhas dão lugar ao contador "3 / 28" */
+.carousel__dots.is-hidden {
+  display: none;
+}
+
+.carousel__counter {
+  display: none;
+  margin-top: 18px;
+  padding: 6px 16px;
+  border: 1px solid rgba(255, 150, 190, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+  color: #e6a9c4;
+}
+
+.carousel__counter.is-visible {
+  display: block;
+}
+
 @media (max-width: 420px) {
   .carousel__nav--prev { left: 4px; }
   .carousel__nav--next { right: 4px; }

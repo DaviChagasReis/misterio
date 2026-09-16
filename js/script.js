@@ -119,18 +119,14 @@ enter.addEventListener('click', (e) => {
 });
 
 // ---------- Carrossel de fotos (clique na polaroid) ----------
-const carouselImagesList = [
-  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.53.jpeg',
-  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.53 (1).jpeg',
-  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.53 (2).jpeg',
-  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.54.jpeg',
-  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.54 (1).jpeg',
-  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.54 (2).jpeg',
-  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.54 (3).jpeg',
-  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.55.jpeg',
-  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.55 (1).jpeg',
-  'assets/carousel/WhatsApp Image 2026-08-31 at 14.23.55 (2).jpeg',
-];
+// As fotos ficam em assets/carousel/ com nomes numéricos: 1.jpg, 2.jpg, 3.jpg...
+// PARA ADICIONAR UMA FOTO NOVA: basta salvar o próximo número na pasta
+// (ex.: 11.jpg). Não precisa mexer no código — o carrossel detecta sozinho
+// quantas fotos existem. Aceita .jpg, .jpeg, .png e .webp.
+const CAROUSEL_DIR  = 'assets/carousel/';
+const CAROUSEL_EXTS = ['jpg', 'jpeg', 'png', 'webp'];
+const CAROUSEL_MAX  = 200; // limite de segurança
+const CAROUSEL_GAP  = 3;   // para de procurar após N números seguidos sem foto
 
 const carousel = document.getElementById('carousel');
 const carouselTrack = document.getElementById('carouselTrack');
@@ -139,6 +135,10 @@ const carouselClose = document.getElementById('carouselClose');
 const carouselPrev = document.getElementById('carouselPrev');
 const carouselNext = document.getElementById('carouselNext');
 const carouselAudio = document.getElementById('carouselAudio');
+const carouselCounter = document.getElementById('carouselCounter');
+
+// Acima deste número de fotos, as bolinhas dão lugar ao contador "3 / 28".
+const CAROUSEL_MAX_DOTS = 12;
 
 const CAROUSEL_INTERVAL = 4000;
 let carouselImages = [];
@@ -148,27 +148,55 @@ let touchStartX = 0;
 let bgWasPlaying = false;
 let bgSavedTime = 0;
 
-function imageExists(src) {
+// Tenta carregar um arquivo; devolve o próprio caminho se existir, senão null.
+function tryImage(src) {
   return new Promise((resolve) => {
     const img = new Image();
-    img.onload = () => resolve(true);
-    img.onerror = () => resolve(false);
+    img.onload  = () => resolve(src);
+    img.onerror = () => resolve(null);
     img.src = encodeURI(src);
   });
 }
 
+// Procura a foto de número n testando cada extensão aceita.
+async function findNumberedImage(n) {
+  for (const ext of CAROUSEL_EXTS) {
+    const src = await tryImage(`${CAROUSEL_DIR}${n}.${ext}`);
+    if (src) return src;
+  }
+  return null;
+}
+
+// Varre 1.jpg, 2.jpg, 3.jpg... até encontrar CAROUSEL_GAP números seguidos sem foto.
+// Testa em blocos para não ficar lento quando há muitas fotos.
 async function loadCarouselImages() {
   const found = [];
+  const BLOCO = 10;
 
-  for (const src of carouselImagesList) {
-    if (await imageExists(src)) {
-      found.push(src);
+  for (let inicio = 1; inicio <= CAROUSEL_MAX; inicio += BLOCO) {
+    const numeros = [];
+    for (let n = inicio; n < inicio + BLOCO && n <= CAROUSEL_MAX; n++) numeros.push(n);
+
+    const resultados = await Promise.all(numeros.map(findNumberedImage));
+
+    let faltando = 0;
+    for (const src of resultados) {
+      if (src) {
+        found.push(src);
+        faltando = 0;
+      } else {
+        faltando++;
+      }
     }
+
+    // Se o bloco inteiro terminou com uma sequência de buracos, acabou.
+    if (faltando >= CAROUSEL_GAP) break;
   }
 
+  // Sem fotos numeradas? Usa a foto da capa como single.
   if (!found.length) {
     const coverSrc = coverImg.getAttribute('src');
-    if (coverSrc && await imageExists(coverSrc)) {
+    if (coverSrc && await tryImage(coverSrc)) {
       found.push(coverSrc);
     }
   }
@@ -186,7 +214,8 @@ function buildCarousel() {
     slide.innerHTML = `
       <figure class="polaroid polaroid--carousel" style="--tilt:${(i % 2 === 0 ? -3 : 2)}deg">
         <div class="frame">
-          <img src="${encodeURI(src)}" alt="Foto ${i + 1}">
+          <img src="${encodeURI(src)}" alt="Foto ${i + 1} de ${carouselImages.length}"
+               loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async">
         </div>
         <figcaption class="caption">Ester &amp; Davi &#10084;</figcaption>
       </figure>`;
@@ -199,6 +228,11 @@ function buildCarousel() {
     dot.addEventListener('click', () => goToSlide(i, true));
     carouselDots.appendChild(dot);
   });
+
+  // Muitas fotos: esconde as bolinhas e mostra o contador no lugar.
+  const muitas = carouselImages.length > CAROUSEL_MAX_DOTS;
+  carouselDots.classList.toggle('is-hidden', muitas);
+  carouselCounter.classList.toggle('is-visible', muitas);
 }
 
 function goToSlide(index, resetTimer) {
@@ -210,6 +244,8 @@ function goToSlide(index, resetTimer) {
 
   slides.forEach((s, i) => s.classList.toggle('is-active', i === carouselIndex));
   dots.forEach((d, i) => d.classList.toggle('is-active', i === carouselIndex));
+
+  carouselCounter.textContent = `${carouselIndex + 1} / ${slides.length}`;
 
   if (resetTimer) startCarouselTimer();
 }
@@ -254,12 +290,21 @@ function resumeMainMusic() {
   audio.play().catch(() => {});
 }
 
+// Guarda a lista já descoberta para não varrer a pasta toda vez que abrir.
+let carouselReady = null;
+
 function openCarousel() {
-  loadCarouselImages().then((images) => {
+  if (!carouselReady) carouselReady = loadCarouselImages();
+
+  carouselReady.then((images) => {
     if (!images.length) return;
 
-    carouselImages = images;
-    buildCarousel();
+    // Só remonta os slides se a lista mudou (primeira abertura).
+    if (carouselImages !== images) {
+      carouselImages = images;
+      buildCarousel();
+    }
+
     goToSlide(0, true);
     carousel.classList.add('is-open');
     carousel.setAttribute('aria-hidden', 'false');
