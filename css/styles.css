@@ -674,7 +674,7 @@ body {
   opacity: 1;
   transform: none;
   z-index: 4;
-  animation: dropIn 0.85s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  animation: dropIn 0.85s cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
 @keyframes dropIn {
@@ -771,3 +771,16 @@ body { overflow-y: auto; }
 
 .carousel__panel { padding-top: 48px; }
 .carousel__close { position: fixed; top: 14px; right: 14px; }
+
+/* sem "pulinho" na troca de foto:
+   - a foto que sai mantém o zoom em vez de voltar de uma vez
+   - tocar na foto não aperta mais a polaroide */
+.carousel__slide.is-prev1 .frame img,
+.carousel__slide.is-prev2 .frame img {
+  transform: scale(1.08);
+}
+
+.polaroid--carousel:hover,
+.polaroid--carousel:active {
+  transform: rotate(var(--tilt, -3deg));
+}
