@@ -784,3 +784,43 @@ body { overflow-y: auto; }
 .polaroid--carousel:active {
   transform: rotate(var(--tilt, -3deg));
 }
+
+/* ----------------------------------------------------------
+   Carrossel simples: sem queda, sem zoom e sem brilho pulsando.
+   Fica só a troca em profundidade (a nova vem por cima e as
+   anteriores recuam para a pilha, mais escuras).
+   ---------------------------------------------------------- */
+.carousel__slide,
+.carousel__slide.is-active,
+.carousel__slide .polaroid--carousel,
+.carousel__slide .frame img {
+  animation: none !important;
+}
+
+.carousel__slide .frame img,
+.carousel__slide.is-prev1 .frame img,
+.carousel__slide.is-prev2 .frame img {
+  transform: none;
+}
+
+.polaroid--carousel {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 50px rgba(255, 80, 140, 0.4);
+}
+
+.carousel__slide {
+  transition: opacity 0.7s ease, transform 0.7s ease, filter 0.7s ease;
+}
+
+/* a foto que chega vem de leve da frente (um pouco maior) para o lugar */
+.carousel__slide:not(.is-active):not(.is-prev1):not(.is-prev2) {
+  opacity: 0;
+  transform: scale(1.06);
+}
+
+/* todas as polaroides do carrossel com o mesmo tamanho (sem "encolhe e volta") */
+.polaroid--carousel img {
+  aspect-ratio: 3 / 4;
+  height: auto;
+  object-fit: cover;
+  object-position: 50% 35%;
+}
