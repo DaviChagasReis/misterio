@@ -440,3 +440,287 @@ body {
   .carousel__nav--next { right: 4px; }
   .carousel__close { top: -38px; right: 4px; }
 }
+
+/* ==========================================================
+   Versão romântica — camada extra (o resto do arquivo é o original)
+   ========================================================== */
+:root {
+  --script: 'Dancing Script', 'Segoe Script', cursive;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --rose: #ff8fb3;
+  --rose-soft: #f4c2d4;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 120, 170, 0.18), transparent 60%),
+    linear-gradient(180deg, #3d0b27 0%, #24081d 55%, #0e0008 100%);
+}
+
+/* Brilho que "respira" atrás da foto */
+.glow {
+  position: fixed;
+  left: 50%;
+  top: 38%;
+  width: 520px;
+  height: 520px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 105, 160, 0.22), transparent 65%);
+  z-index: 1;
+  pointer-events: none;
+  animation: breathe 6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(0.92); }
+  50%      { opacity: 1;   transform: translate(-50%, -50%) scale(1.05); }
+}
+
+/* Corações mais discretos, para as pétalas aparecerem */
+.fheart { color: rgba(255, 120, 160, 0.6); }
+
+/* Pétalas de rosa caindo */
+#petals {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.petal {
+  position: absolute;
+  top: -30px;
+  width: 14px;
+  height: 18px;
+  background: linear-gradient(135deg, #ffb3c9, #e0457b);
+  border-radius: 150% 0 150% 0;
+  opacity: 0.85;
+  animation: fall linear forwards;
+  will-change: transform;
+}
+
+@keyframes fall {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  50%  { transform: translate(var(--sway), 55vh) rotate(200deg); }
+  100% { transform: translate(calc(var(--sway) * -0.5), 112vh) rotate(400deg); opacity: 0.2; }
+}
+
+/* Título */
+.title {
+  text-align: center;
+  margin-bottom: 20px;
+  animation: fadeUp 1.2s ease both;
+}
+
+.title h1 {
+  font-family: var(--script);
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 22px rgba(255, 110, 165, 0.7);
+}
+
+.title .amp {
+  color: var(--rose);
+  display: inline-block;
+  animation: beat 1.6s ease-in-out infinite;
+}
+
+.title .since {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--rose-soft);
+  margin-top: 8px;
+  letter-spacing: 0.5px;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Polaroide com fita adesiva e legenda manuscrita */
+/* entra subindo, mas mantém a inclinação da polaroide original */
+.polaroid:not(.polaroid--carousel) {
+  animation: polaroidGlow 3s ease-in-out infinite, fadeUpTilt 1.2s 0.2s ease backwards;
+}
+
+@keyframes fadeUpTilt {
+  from { opacity: 0; transform: translateY(14px) rotate(-3deg); }
+  to   { opacity: 1; transform: rotate(-3deg); }
+}
+
+.counter { margin-top: 30px; }
+
+.polaroid .tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 96px;
+  height: 26px;
+  transform: translateX(-50%) rotate(-4deg);
+  background: rgba(255, 214, 228, 0.75);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  z-index: 2;
+}
+
+.polaroid .caption {
+  font-family: var(--script);
+  font-size: 24px;
+  color: #8a3b5f;
+}
+
+/* Contador */
+.counter__title {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--rose-soft);
+  margin-bottom: 12px;
+}
+
+.card {
+  background: linear-gradient(160deg, rgba(255, 140, 180, 0.16), rgba(255, 255, 255, 0.05));
+  border-color: rgba(255, 160, 195, 0.45);
+}
+
+/* Frase que vai trocando */
+.frase {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.35;
+  color: #fde4ee;
+  margin: 26px auto 0;
+  max-width: 320px;
+  min-height: 52px;
+  transition: opacity 0.9s ease;
+}
+
+.frase.is-out { opacity: 0; }
+
+/* Tela inicial */
+#enter {
+  background: radial-gradient(circle at 50% 45%, #3a0a24 0%, #000 70%);
+  gap: 14px;
+  padding: 0 24px;
+}
+
+#enter .enter__heart {
+  font-size: 64px;
+  color: #ff5a8c;
+  text-shadow: 0 0 30px rgba(255, 80, 130, 0.9);
+  animation: beat 1.4s ease-in-out infinite;
+}
+
+#enter .msg {
+  font-family: var(--script);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+#enter .enter__hint {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--rose-soft);
+  opacity: 0.8;
+  animation: blink 2.4s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petal, .glow, .title .amp, #enter .enter__heart { animation: none; }
+}
+
+/* ----------------------------------------------------------
+   Carrossel romântico: pilha de polaroides, zoom lento, corações
+   ---------------------------------------------------------- */
+.carousel__slide {
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  z-index: 1;
+}
+
+/* as duas fotos anteriores ficam atrás, como numa pilha */
+/* opacas (como fotos de verdade), só mais escuras: aparecem as bordas */
+.carousel__slide.is-prev1 {
+  opacity: 1;
+  filter: brightness(0.6);
+  transform: translate(var(--dx, 10px), 8px) scale(0.97);
+  z-index: 3;
+}
+
+.carousel__slide.is-prev2 {
+  opacity: 1;
+  filter: brightness(0.4);
+  transform: translate(calc(var(--dx, 10px) * -1), 16px) scale(0.94);
+  z-index: 2;
+}
+
+.carousel__slide { transition: opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease; }
+
+/* a nova foto cai por cima */
+.carousel__slide.is-active {
+  opacity: 1;
+  transform: none;
+  z-index: 4;
+  animation: dropIn 0.85s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+
+@keyframes dropIn {
+  0%   { opacity: 0; transform: translateY(-70px) scale(1.15) rotate(7deg); }
+  15%  { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+
+/* zoom lento na foto que está na frente */
+.polaroid--carousel .frame { overflow: hidden; }
+
+.carousel__slide.is-active .frame img {
+  animation: kenBurns 4.6s ease-out forwards;
+  transform-origin: 50% 40%;
+}
+
+@keyframes kenBurns {
+  from { transform: scale(1); }
+  to   { transform: scale(1.08); }
+}
+
+/* legenda manuscrita também no carrossel */
+.polaroid--carousel .caption { font-size: 22px; }
+
+/* coração grande do toque duplo */
+.bigheart {
+  position: fixed;
+  z-index: 120;
+  pointer-events: none;
+  font-size: 90px;
+  color: #ff4f86;
+  text-shadow: 0 0 30px rgba(255, 80, 130, 0.9);
+  transform: translate(-50%, -50%);
+  animation: pop 0.9s ease-out forwards;
+}
+
+@keyframes pop {
+  0%   { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+  25%  { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  45%  { transform: translate(-50%, -50%) scale(0.95); }
+  100% { transform: translate(-50%, -80%) scale(1); opacity: 0; }
+}
+
+.burst--carousel { z-index: 120; }
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel__slide.is-active,
+  .carousel__slide.is-active .frame img { animation: none; }
+}

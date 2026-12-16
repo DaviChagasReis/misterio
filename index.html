@@ -8,6 +8,9 @@
   <!-- Ícone de flor -->
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -15,10 +18,20 @@
   <!-- Corações subindo ao fundo -->
   <div id="hearts"></div>
 
+  <!-- Pétalas caindo e brilho suave ao fundo -->
+  <div id="petals"></div>
+  <div class="glow" aria-hidden="true"></div>
+
   <main class="phone">
+
+    <header class="title">
+      <h1>Ester <span class="amp">&amp;</span> Davi</h1>
+      <p class="since">juntos desde 04 de maio de 2026</p>
+    </header>
 
     <!-- Foto no estilo polaroide — um clique abre o carrossel -->
     <figure class="polaroid" id="polaroid" role="button" tabindex="0" aria-label="Abrir carrossel de fotos">
+      <span class="tape" aria-hidden="true"></span>
       <div class="frame">
         <img id="coverImg" src="assets/foto.jpg" alt="Ester e Davi">
         <div class="placeholder" id="coverPlaceholder">
@@ -31,6 +44,7 @@
 
     <!-- Contador: cada informação dentro de um card semitransparente -->
     <section class="counter">
+      <p class="counter__title">o nosso tempo juntos</p>
       <div class="cards">
         <div class="card">
           <div class="value" id="vDias">--</div>
@@ -50,13 +64,16 @@
         </div>
       </div>
 
+      <p class="frase" id="frase" aria-live="polite"></p>
     </section>
 
   </main>
 
   <!-- Tela inicial -->
   <div id="enter">
-    <div class="msg">Clique para come&ccedil;ar</div>
+    <div class="enter__heart" aria-hidden="true">&#10084;</div>
+    <div class="msg">Para voc&ecirc;, meu amor</div>
+    <div class="enter__hint">toque para abrir</div>
   </div>
 
   <!-- Música da tela principal -->

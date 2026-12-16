@@ -55,8 +55,50 @@ function spawnHeart() {
   setTimeout(() => h.remove(), dur * 1000);
 }
 
-setInterval(spawnHeart, 160);
+setInterval(spawnHeart, 320);
 for (let i = 0; i < 20; i++) setTimeout(spawnHeart, i * 120);
+
+// ---------- Pétalas de rosa caindo (versão romântica) ----------
+const petalsBox = document.getElementById('petals');
+
+function spawnPetal() {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  p.style.left = Math.random() * 100 + 'vw';
+  const escala = 0.6 + Math.random() * 0.8;
+  p.style.width = 14 * escala + 'px';
+  p.style.height = 18 * escala + 'px';
+  p.style.setProperty('--sway', (Math.random() * 120 - 60) + 'px');
+  const dur = 9 + Math.random() * 7;
+  p.style.animationDuration = dur + 's';
+  petalsBox.appendChild(p);
+  setTimeout(() => p.remove(), dur * 1000);
+}
+
+setInterval(spawnPetal, 700);
+
+// ---------- Frases que vão trocando embaixo do contador ----------
+const frases = [
+  'Cada segundo desse contador é um pedacinho da nossa história.',
+  'Meu lugar favorito no mundo é do seu lado.',
+  'Você é a minha pessoa favorita.',
+  'Com você, até o caminho mais comum vira passeio.',
+  'Obrigado por cada sorriso que a gente já dividiu.',
+  'Eu te escolheria de novo, todos os dias.',
+  'E isso tudo ainda é só o começo.'
+];
+const elFrase = document.getElementById('frase');
+let fraseAtual = 0;
+elFrase.textContent = frases[0];
+
+setInterval(() => {
+  elFrase.classList.add('is-out');
+  setTimeout(() => {
+    fraseAtual = (fraseAtual + 1) % frases.length;
+    elFrase.textContent = frases[fraseAtual];
+    elFrase.classList.remove('is-out');
+  }, 900);
+}, 6000);
 
 // ---------- Polaroid (referência antecipada para clique na tela inicial) ----------
 const polaroid = document.getElementById('polaroid');
@@ -204,6 +246,29 @@ async function loadCarouselImages() {
   return found;
 }
 
+// ---------- Legendas do carrossel (versão romântica) ----------
+// Legenda própria para uma foto: use o número do arquivo (ex.: 69 = 69.jpg).
+const LEGENDAS_FOTO = {
+  69: 'nosso café \u2615',
+  71: 'cuidado com você \u2665'
+};
+// As outras fotos vão alternando entre estas:
+const LEGENDAS = [
+  'Ester &amp; Davi \u2764',
+  'meu lugar favorito',
+  'nós dois \u2665',
+  'minha pessoa favorita',
+  'pra sempre \u2764',
+  'só nós dois',
+  'meu amor',
+  'te amo \u2665'
+];
+
+function legendaPara(src, i) {
+  const n = parseInt(src.split('/').pop(), 10);
+  return LEGENDAS_FOTO[n] || LEGENDAS[i % LEGENDAS.length];
+}
+
 function buildCarousel() {
   carouselTrack.innerHTML = '';
   carouselDots.innerHTML = '';
@@ -212,13 +277,15 @@ function buildCarousel() {
     const slide = document.createElement('div');
     slide.className = 'carousel__slide' + (i === 0 ? ' is-active' : '');
     slide.innerHTML = `
-      <figure class="polaroid polaroid--carousel" style="--tilt:${(i % 2 === 0 ? -3 : 2)}deg">
+      <figure class="polaroid polaroid--carousel" style="--tilt:${(Math.random() * 10 - 5).toFixed(1)}deg">
         <div class="frame">
           <img src="${encodeURI(src)}" alt="Foto ${i + 1} de ${carouselImages.length}"
                loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async">
         </div>
-        <figcaption class="caption">Ester &amp; Davi &#10084;</figcaption>
+        <figcaption class="caption">${legendaPara(src, i)}</figcaption>
       </figure>`;
+    // deslocamento de cada foto quando fica na pilha, atrás da atual
+    slide.style.setProperty('--dx', (Math.random() * 36 - 18).toFixed(0) + 'px');
     carouselTrack.appendChild(slide);
 
     const dot = document.createElement('button');
@@ -242,7 +309,22 @@ function goToSlide(index, resetTimer) {
 
   carouselIndex = (index + slides.length) % slides.length;
 
-  slides.forEach((s, i) => s.classList.toggle('is-active', i === carouselIndex));
+  // Pilha de polaroides: a atual cai por cima, as duas anteriores ficam atrás.
+  const n = slides.length;
+  const p1 = n > 1 ? (carouselIndex - 1 + n) % n : -1;
+  const p2 = n > 2 ? (carouselIndex - 2 + n) % n : -1;
+  slides.forEach((s, i) => {
+    s.classList.toggle('is-active', i === carouselIndex);
+    s.classList.toggle('is-prev1', i === p1);
+    s.classList.toggle('is-prev2', i === p2);
+  });
+
+  // já deixa a próxima foto carregada, para ela não cair em branco
+  const prox = slides[(carouselIndex + 1) % n].querySelector('img');
+  if (prox) {
+    prox.loading = 'eager';
+    if (prox.decode) prox.decode().catch(() => {});
+  }
   dots.forEach((d, i) => d.classList.toggle('is-active', i === carouselIndex));
 
   carouselCounter.textContent = `${carouselIndex + 1} / ${slides.length}`;
@@ -337,6 +419,46 @@ carouselClose.addEventListener('click', closeCarousel);
 carousel.querySelector('.carousel__backdrop').addEventListener('click', closeCarousel);
 carouselPrev.addEventListener('click', () => goToSlide(carouselIndex - 1, true));
 carouselNext.addEventListener('click', () => goToSlide(carouselIndex + 1, true));
+
+// ---------- Dois toques na foto: corações ----------
+function coracoesEm(x, y) {
+  const grande = document.createElement('div');
+  grande.className = 'bigheart';
+  grande.textContent = '\u2764';
+  grande.style.left = x + 'px';
+  grande.style.top = y + 'px';
+  document.body.appendChild(grande);
+  setTimeout(() => grande.remove(), 900);
+
+  for (let i = 0; i < 10; i++) {
+    const b = document.createElement('div');
+    b.className = 'burst burst--carousel';
+    b.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    b.style.left = x + 'px';
+    b.style.top = y + 'px';
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 60 + Math.random() * 110;
+    b.style.setProperty('--tx', Math.cos(ang) * dist + 'px');
+    b.style.setProperty('--ty', Math.sin(ang) * dist + 'px');
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 900);
+  }
+}
+
+carouselTrack.addEventListener('dblclick', (e) => coracoesEm(e.clientX, e.clientY));
+
+let ultimoToque = 0;
+carouselTrack.addEventListener('touchend', (e) => {
+  const t = e.changedTouches[0];
+  const agora = Date.now();
+  if (agora - ultimoToque < 300 && Math.abs(t.screenX - touchStartX) < 20) {
+    e.preventDefault();               // evita o zoom do navegador
+    coracoesEm(t.clientX, t.clientY);
+    ultimoToque = 0;
+  } else {
+    ultimoToque = agora;
+  }
+});
 
 carouselTrack.addEventListener('touchstart', (e) => {
   touchStartX = e.changedTouches[0].screenX;
